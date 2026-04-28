@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ngetik lirik dengan tema termux</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            color: #fff;
+            font-family: 'DejaVu Sans Mono', 'Courier New', monospace;
+            font-size: 15px;
+            line-height: 1.4;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .terminal {
+            height: 100vh;
+            padding: 25px 25px 25px 35px; /*  */
+            background: #000;
+            position: relative;
+            overflow-y: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .terminal::-webkit-scrollbar {
+            display: none;
+        }
+
+        .prompt {
+            color: #aaa;
+            margin-right: 12px; /*  */
+            display: inline-block;
+            min-width: 25px;
+        }
+
+        .lyric-line {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .typing-container {
+            position: relative;
+            display: inline-block;
+            border-right: 2px solid #fff;
+            animation: blink-cursor 1s step-end infinite;
+            white-space: pre-wrap;
+            min-height: 20px;
+            margin-left: -5px; /*  */
+        }
+
+        .typing-container.typing {
+            animation: blink-cursor 1s step-end infinite;
+        }
+
+        .typing-container.done {
+            border-right: none;
+            animation: none;
+        }
+
+        @keyframes blink-cursor {
+            0%, 50% { border-right-color: #fff; }
+            51%, 100% { border-right-color: transparent; }
+        }
+
+        .line-text {
+            color: #fff;
+            display: inline;
+            letter-spacing: 0.3px; /* Sedikit spacing */
+        }
+
+        .header {
+            color: #888;
+            font-size: 13px;
+            margin-bottom: 20px;
+            opacity: 0.7;
+            line-height: 1.2;
+            padding-left: 5px;
+        }
+
+        .command {
+            color: #aaa;
+            font-size: 14px;
+            margin-bottom: 18px;
+            padding-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="terminal">
+        <div class="header">
+            ┌──(kali㉿termux)-[~]<br>
+            └─$ 
+        </div>
+        
+        <div class="command">nano lirik.txt</div>
+        
+        <div class="lyric-line">
+            <span class="prompt">$</span>
+            <div class="typing-container" data-line="0">
+                <span class="line-text" id="line0"></span>
+            </div>
+        </div>
+        
+        <div class="lyric-line">
+            <span class="prompt">$</span>
+            <div class="typing-container" data-line="1">
+                <span class="line-text" id="line1"></span>
+            </div>
+        </div>
+        
+        <div class="lyric-line">
+            <span class="prompt">$</span>
+            <div class="typing-container" data-line="2">
+                <span class="line-text" id="line2"></span>
+            </div>
+        </div>
+        
+        <div class="lyric-line">
+            <span class="prompt">$</span>
+            <div class="typing-container" data-line="3">
+                <span class="line-text" id="line3"></span>
+            </div>
+        </div>
+        
+        <div class="lyric-line">
+            <span class="prompt">$</span>
+            <div class="typing-container" data-line="4">
+                <span class="line-text" id="line4"></span>
+            </div>
+        </div>
+        
+        <div class="lyric-line">
+            <span class="prompt">$</span>
+            <div class="typing-container" data-line="5">
+                <span class="line-text" id="line5"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const lyrics = [
+            "Menurutmu, apa benar saat ini kau masih mencintaiku?",
+            "Menurutmu, apa yang bisa dicinta dari diriku?",
+            "Bukan apa, hanya bersiap, tak ada yang tahu, aku takut",
+            "Tak pernah ada yang lama menungguku sejak dulu",
+            "Yang terjadi sebelumnya",
+            "Semua orang takut padaku, wo-oh-oh"
+        ];
+      ///boleh bebas ganti lirik nya bang 
+
+        const typingContainers = document.querySelectorAll('.typing-container');
+        
+        // Timing delay antar baris (sesuai irama lagu)
+        const lineDelays = [1000, 5000, 9000, 13500, 17000, 19200];
+
+        function typeLine(lineIndex) {
+            const container = typingContainers[lineIndex];
+            const textElement = container.querySelector('.line-text');
+            const fullText = lyrics[lineIndex];
+            
+            let charIndex = 0;
+            
+            container.classList.add('typing');
+            
+            const typeInterval = setInterval(() => {
+                if (charIndex < fullText.length) {
+                    const char = fullText[charIndex];
+                    
+                    // Kecepatan LAMBAT & natural
+                    let delay;
+                    if (char === ' ') delay = 200;      // Spasi: 200ms
+                    else if (['?', ',', ':'].includes(char)) delay = 250; // Tanda baca: 250ms
+                    else if (/[aeiou]/i.test(char)) delay = 120;  // Vokal: 120ms
+                    else delay = 100; // Konsonan: 100ms
+                    
+                    textElement.textContent += char;
+                    charIndex++;
+                    
+                    // Scroll ke bawah smooth
+                    document.querySelector('.terminal').scrollTop = 
+                        document.querySelector('.terminal').scrollHeight;
+                    
+                } else {
+                    clearInterval(typeInterval);
+                    container.classList.remove('typing');
+                    container.classList.add('done');
+                }
+            }, 90); // Base speed LAMBAT: 90ms per char
+        }
+
+        // Mulai typing baris demi baris
+        lineDelays.forEach((delay, index) => {
+            setTimeout(() => {
+                typeLine(index);
+            }, delay);
+        });
+    </script>
+</body>
+</html>
